@@ -1,0 +1,873 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Hind Siliguri", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Hind Siliguri", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-obsidian: #07090f;
+  --color-obsidian-soft: #0c101a;
+  --color-surface: #111726;
+  --color-amber-cinema: #f59e0b;
+}
+
+@layer base {
+  html {
+    background-color: #03040b;
+    color: #f1f5f9;
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: #03040b;
+    background-image:
+      radial-gradient(ellipse 90% 55% at 50% -10%, rgba(79, 70, 229, 0.22), transparent 62%),
+      radial-gradient(ellipse 65% 50% at 92% 28%, rgba(13, 148, 136, 0.16), transparent 62%),
+      radial-gradient(ellipse 75% 55% at 8% 82%, rgba(139, 92, 246, 0.16), transparent 66%),
+      linear-gradient(180deg, #03040b 0%, #07081c 48%, #040512 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (max-width: 768px) {
+    body {
+      background-attachment: scroll;
+    }
+  }
+
+  /* Subtle bespoke galaxy scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #040512;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(99, 102, 241, 0.4), rgba(45, 212, 191, 0.35));
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(129, 140, 248, 0.65), rgba(45, 212, 191, 0.65));
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #2dd4bf;
+    outline-offset: 2px;
+  }
+}
+
+.glass-panel {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 19, 46, 0.86) 0%,
+    rgba(8, 10, 26, 0.92) 100%
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(165, 180, 252, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.glass-subtle {
+  background: linear-gradient(
+    180deg,
+    rgba(30, 34, 72, 0.56) 0%,
+    rgba(12, 16, 36, 0.68) 100%
+  );
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(165, 180, 252, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+@media (max-width: 768px) {
+  .glass-panel {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .glass-subtle {
+    background: linear-gradient(
+      180deg,
+      rgba(22, 26, 58, 0.72) 0%,
+      rgba(10, 13, 30, 0.82) 100%
+    );
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+.card-cv {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 280px;
+}
+
+.cinema-card-surface {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 260ms ease;
+}
+
+.cinema-card-surface:hover {
+  transform: translateY(-4px);
+  border-color: rgba(45, 212, 191, 0.5);
+  box-shadow:
+    0 18px 42px -12px rgba(0, 0, 0, 0.82),
+    0 0 0 1px rgba(129, 140, 248, 0.25),
+    0 8px 28px -10px rgba(45, 212, 191, 0.24);
+}
+
+.hero-kenburns {
+  animation: heroKenBurns 14s ease-out forwards;
+}
+
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.03) 0%,
+    rgba(255, 255, 255, 0.09) 50%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer,
+  .hero-kenburns,
+  .intro-glow,
+  .intro-emblem,
+  .intro-wings,
+  .intro-title,
+  .intro-subtitle,
+  .intro-line,
+  .gangchil-bird-rig,
+  .gangchil-bird-body,
+  .gangchil-wing-left,
+  .gangchil-wing-right,
+  .gangchil-loader-ring,
+  .gangchil-loader-ripple,
+  .gangchil-loader-text,
+  .galaxy-milkyway,
+  .galaxy-nebula,
+  .galaxy-starfield-twinkle,
+  .galaxy-star-bright,
+  .galaxy-meteor,
+  .galaxy-planet-track,
+  .galaxy-planet-sphere {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .cinema-card-surface:hover {
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.intro-glow {
+  opacity: 0;
+  transform: scale(0.65);
+  animation: introGlow 1.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.intro-emblem {
+  opacity: 0;
+  transform: translateY(22px) scale(0.76);
+  animation: introEmblem 1s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+}
+
+.intro-wings {
+  transform-origin: center;
+  animation: introWingGlide 2s ease-in-out 0.35s both;
+}
+
+.intro-title {
+  opacity: 0;
+  transform: translateY(18px);
+  animation: introRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.38s forwards;
+}
+
+.intro-subtitle {
+  opacity: 0;
+  transform: translateY(12px);
+  animation: introRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.62s forwards;
+}
+
+.intro-line {
+  opacity: 0;
+  transform: scaleX(0);
+  animation: introLine 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.78s forwards;
+}
+
+@keyframes introGlow {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 0.75;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes introEmblem {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.72);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes introWingGlide {
+  0% {
+    transform: scaleY(0.84) translateY(1px);
+  }
+  50% {
+    transform: scaleY(1.06) translateY(-1px);
+  }
+  100% {
+    transform: scaleY(1) translateY(0);
+  }
+}
+
+@keyframes introRise {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes introLine {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.gangchil-bird-rig,
+.splash-bird-rig {
+  filter: drop-shadow(0 0 14px rgba(45, 212, 191, 0.6)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.85));
+  animation: gangchilBodyLift 0.88s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: transform;
+}
+
+.gangchil-bird-body,
+.splash-bird-body {
+  transform-origin: 55% 66%;
+  animation: gangchilBodyPitch 0.88s ease-in-out infinite;
+  will-change: transform;
+}
+
+.gangchil-wing-left,
+.splash-wing-left {
+  transform-origin: 52.6% 65.4%;
+  animation: gangchilFlapLeft 0.88s cubic-bezier(0.42, 0.0, 0.58, 1.0) infinite;
+  will-change: transform;
+}
+
+.gangchil-wing-right,
+.splash-wing-right {
+  transform-origin: 62.4% 58.1%;
+  animation: gangchilFlapRight 0.88s cubic-bezier(0.42, 0.0, 0.58, 1.0) infinite;
+  will-change: transform;
+}
+
+.gangchil-loader-ring {
+  animation: gangchilSpin 1.3s linear infinite;
+  will-change: transform;
+}
+
+.gangchil-loader-ripple,
+.splash-ripple {
+  animation: gangchilRipple 1.76s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.gangchil-loader-text {
+  animation: gangchilTextPulse 1.6s ease-in-out infinite;
+}
+
+/* Body rises during downstroke and settles gently during upstroke */
+@keyframes gangchilBodyLift {
+  0% {
+    transform: translateY(3px);
+  }
+  46% {
+    transform: translateY(-6px);
+  }
+  100% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes gangchilBodyPitch {
+  0% {
+    transform: rotate(-2deg);
+  }
+  46% {
+    transform: rotate(2.5deg);
+  }
+  100% {
+    transform: rotate(-2deg);
+  }
+}
+
+/* Near (left) wing sweeps high up then powerfully downward across the body */
+@keyframes gangchilFlapLeft {
+  0% {
+    transform: rotate(12deg) scaleY(1.06);
+  }
+  38% {
+    transform: rotate(-34deg) scaleY(0.48) skewX(6deg);
+  }
+  58% {
+    transform: rotate(-20deg) scaleY(0.72) skewX(3deg);
+  }
+  100% {
+    transform: rotate(12deg) scaleY(1.06);
+  }
+}
+
+/* Far (right) wing mirrors the flap with a subtle natural delay */
+@keyframes gangchilFlapRight {
+  0% {
+    transform: rotate(-10deg) scaleY(1.05);
+  }
+  42% {
+    transform: rotate(32deg) scaleY(0.48) skewX(-6deg);
+  }
+  62% {
+    transform: rotate(18deg) scaleY(0.72) skewX(-3deg);
+  }
+  100% {
+    transform: rotate(-10deg) scaleY(1.05);
+  }
+}
+
+@keyframes gangchilSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes gangchilRipple {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.72;
+  }
+  100% {
+    transform: scale(1.38);
+    opacity: 0;
+  }
+}
+
+@keyframes gangchilTextPulse {
+  0%, 100% {
+    opacity: 0.74;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ============================================
+   Deep-Space Animated Galaxy Background Theme
+   (GPU-lightweight compositor-only layers)
+   ============================================ */
+.galaxy-stage {
+  contain: layout style paint;
+  background:
+    radial-gradient(ellipse 90% 58% at 50% -12%, rgba(99, 102, 241, 0.34), transparent 62%),
+    radial-gradient(ellipse 72% 55% at 88% 24%, rgba(20, 184, 166, 0.24), transparent 62%),
+    radial-gradient(ellipse 76% 58% at 12% 76%, rgba(168, 85, 247, 0.26), transparent 64%),
+    radial-gradient(ellipse 55% 45% at 72% 84%, rgba(217, 70, 239, 0.16), transparent 65%),
+    linear-gradient(180deg, #04051a 0%, #090b2a 42%, #0e0a2d 74%, #040514 100%);
+}
+
+.galaxy-milkyway {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    126deg,
+    transparent 18%,
+    rgba(99, 102, 241, 0.14) 36%,
+    rgba(45, 212, 191, 0.15) 49%,
+    rgba(192, 132, 252, 0.15) 62%,
+    rgba(232, 121, 249, 0.08) 72%,
+    transparent 86%
+  );
+  animation: galaxyMilkyWay 14s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+
+.galaxy-nebula {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.galaxy-nebula-1 {
+  width: 68vmax;
+  height: 68vmax;
+  top: -22%;
+  left: -16%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.34) 0%, rgba(79, 70, 229, 0.14) 42%, transparent 68%);
+  animation: galaxyNebulaPulse 18s ease-in-out infinite alternate;
+}
+
+.galaxy-nebula-2 {
+  width: 62vmax;
+  height: 62vmax;
+  bottom: -18%;
+  right: -14%;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.28) 0%, rgba(56, 189, 248, 0.12) 44%, transparent 70%);
+  animation: galaxyNebulaPulse 22s ease-in-out infinite alternate-reverse;
+}
+
+.galaxy-starfield-layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+
+.galaxy-starfield-base {
+  background-image:
+    radial-gradient(1.2px 1.2px at 24px 36px, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(1px 1px at 96px 72px, rgba(199, 210, 254, 0.72), transparent),
+    radial-gradient(1.4px 1.4px at 148px 18px, rgba(224, 242, 254, 0.8), transparent),
+    radial-gradient(1px 1px at 182px 124px, rgba(221, 214, 254, 0.68), transparent),
+    radial-gradient(1.2px 1.2px at 54px 148px, rgba(165, 243, 252, 0.78), transparent),
+    radial-gradient(1px 1px at 220px 64px, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.3px 1.3px at 128px 190px, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1px 1px at 38px 212px, rgba(199, 210, 254, 0.65), transparent);
+  background-size: 260px 240px;
+}
+
+.galaxy-starfield-twinkle {
+  background-image:
+    radial-gradient(1.6px 1.6px at 42px 84px, rgba(255, 255, 255, 0.95), transparent),
+    radial-gradient(1.3px 1.3px at 164px 46px, rgba(153, 246, 228, 0.85), transparent),
+    radial-gradient(1.5px 1.5px at 248px 158px, rgba(245, 208, 254, 0.88), transparent),
+    radial-gradient(1.2px 1.2px at 104px 206px, rgba(125, 211, 252, 0.82), transparent),
+    radial-gradient(1.4px 1.4px at 290px 92px, rgba(253, 230, 138, 0.85), transparent);
+  background-size: 320px 280px;
+  animation: galaxyStarTwinkleLayer 5.4s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+
+.galaxy-star-bright {
+  animation: galaxyTwinkleBright ease-in-out infinite;
+  will-change: opacity;
+}
+
+.galaxy-star-sparkle::before,
+.galaxy-star-sparkle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: currentColor;
+  border-radius: 9999px;
+  transform: translate(-50%, -50%);
+  opacity: 0.72;
+}
+
+.galaxy-star-sparkle::before {
+  width: 14px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffffff, transparent);
+}
+
+.galaxy-star-sparkle::after {
+  width: 1px;
+  height: 14px;
+  background: linear-gradient(180deg, transparent, #ffffff, transparent);
+}
+
+.galaxy-meteor {
+  position: absolute;
+  width: 160px;
+  height: 1.8px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(153, 246, 228, 0.8) 58%, #ffffff 100%);
+  box-shadow: 0 0 12px rgba(153, 246, 228, 0.9);
+  opacity: 0;
+  transform: rotate(26deg);
+  will-change: transform, opacity;
+}
+
+.galaxy-meteor-1 {
+  top: 12%;
+  left: -200px;
+  animation: galaxyMeteor 9.5s ease-in infinite 1.2s;
+}
+
+.galaxy-meteor-2 {
+  top: 34%;
+  left: -200px;
+  animation: galaxyMeteor 13s ease-in infinite 5.1s;
+}
+
+.galaxy-meteor-3 {
+  top: 58%;
+  left: -200px;
+  animation: galaxyMeteor 16s ease-in infinite 8.8s;
+}
+
+.galaxy-meteor-4 {
+  top: 78%;
+  left: -200px;
+  animation: galaxyMeteor 19s ease-in infinite 12.6s;
+}
+
+@keyframes galaxyMilkyWay {
+  0% {
+    opacity: 0.65;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes galaxyNebulaPulse {
+  0% {
+    opacity: 0.62;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes galaxyStarTwinkleLayer {
+  0% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes galaxyTwinkleBright {
+  0%, 100% {
+    opacity: 0.38;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes galaxyMeteor {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(26deg);
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  9% {
+    transform: translate3d(130vw, 58vh, 0) rotate(26deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(130vw, 58vh, 0) rotate(26deg);
+    opacity: 0;
+  }
+}
+
+/* ============================================
+   Majestic Drifting Planets Crossing the Sky
+   ============================================ */
+.galaxy-planet-track {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+.galaxy-planet {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.galaxy-planet-sphere {
+  position: relative;
+  display: block;
+  border-radius: 9999px;
+  overflow: hidden;
+  z-index: 2;
+}
+
+/* Rim atmosphere highlight & deep space shadow side */
+.galaxy-planet-sphere::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 28% 28%,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.04) 36%,
+    rgba(3, 5, 18, 0.58) 68%,
+    rgba(2, 3, 12, 0.92) 96%
+  );
+}
+
+/* Saturn-like ringed gas giant (Left → Right) */
+.galaxy-planet-track-1 {
+  top: 16%;
+  left: -260px;
+  animation: galaxyPlanetCrossLR 38s linear infinite 0.5s;
+}
+
+.galaxy-planet-saturn {
+  width: 240px;
+  height: 150px;
+  transform: rotate(-16deg);
+}
+
+.galaxy-sphere-saturn {
+  width: 112px;
+  height: 112px;
+  background:
+    repeating-linear-gradient(
+      174deg,
+      rgba(254, 243, 199, 0.28) 0px,
+      rgba(254, 243, 199, 0.28) 7px,
+      rgba(217, 119, 6, 0.22) 7px,
+      rgba(217, 119, 6, 0.22) 15px,
+      rgba(180, 83, 9, 0.16) 15px,
+      rgba(180, 83, 9, 0.16) 22px
+    ),
+    radial-gradient(circle at 32% 30%, #fde68a 0%, #d97706 48%, #451a03 100%);
+  box-shadow:
+    0 0 38px rgba(251, 191, 36, 0.3),
+    inset 10px 6px 24px rgba(254, 249, 195, 0.35);
+}
+
+.galaxy-planet-ring {
+  position: absolute;
+  width: 228px;
+  height: 58px;
+  border-radius: 9999px;
+  border: 12px solid rgba(253, 230, 138, 0.32);
+  box-shadow:
+    inset 0 0 0 5px rgba(180, 83, 9, 0.2),
+    0 0 22px rgba(251, 191, 36, 0.22);
+  pointer-events: none;
+}
+
+.galaxy-planet-ring-back {
+  z-index: 1;
+  clip-path: inset(0 0 50% 0);
+}
+
+.galaxy-planet-ring-front {
+  z-index: 3;
+  clip-path: inset(50% 0 0 0);
+}
+
+/* Luminous cyan ice giant (Right → Left) */
+.galaxy-planet-track-2 {
+  top: 56%;
+  right: -200px;
+  animation: galaxyPlanetCrossRL 44s linear infinite 11s;
+}
+
+.galaxy-sphere-neptune {
+  width: 128px;
+  height: 128px;
+  background:
+    repeating-linear-gradient(
+      168deg,
+      rgba(153, 246, 228, 0.25) 0px,
+      rgba(153, 246, 228, 0.25) 10px,
+      rgba(14, 165, 233, 0.22) 10px,
+      rgba(14, 165, 233, 0.22) 22px
+    ),
+    radial-gradient(circle at 28% 26%, #99f6e4 0%, #0ea5e9 44%, #1e1b4b 100%);
+  box-shadow:
+    0 0 52px rgba(45, 212, 191, 0.38),
+    inset 12px 8px 26px rgba(204, 251, 241, 0.38);
+}
+
+/* Large warm rose-amber Jupiter orb (Left → Right) */
+.galaxy-planet-track-3 {
+  top: 34%;
+  left: -240px;
+  animation: galaxyPlanetCrossLR 52s linear infinite 22s;
+}
+
+.galaxy-sphere-jupiter {
+  width: 152px;
+  height: 152px;
+  background:
+    repeating-linear-gradient(
+      176deg,
+      rgba(255, 237, 213, 0.28) 0px,
+      rgba(255, 237, 213, 0.28) 9px,
+      rgba(234, 88, 12, 0.24) 9px,
+      rgba(234, 88, 12, 0.24) 20px,
+      rgba(190, 24, 93, 0.18) 20px,
+      rgba(190, 24, 93, 0.18) 29px
+    ),
+    radial-gradient(circle at 30% 28%, #fed7aa 0%, #ea580c 42%, #4a044e 100%);
+  box-shadow:
+    0 0 56px rgba(244, 114, 182, 0.28),
+    inset 12px 8px 28px rgba(255, 237, 213, 0.34);
+}
+
+/* Glowing violet ringed exoplanet (Right → Left) */
+.galaxy-planet-track-4 {
+  top: 72%;
+  right: -210px;
+  animation: galaxyPlanetCrossRL 48s linear infinite 31s;
+}
+
+.galaxy-planet-violet {
+  width: 185px;
+  height: 112px;
+  transform: rotate(14deg);
+}
+
+.galaxy-sphere-violet {
+  width: 88px;
+  height: 88px;
+  background:
+    radial-gradient(circle at 30% 28%, #f5d0fe 0%, #a855f7 45%, #1e1b4b 100%);
+  box-shadow:
+    0 0 44px rgba(192, 132, 252, 0.42),
+    inset 8px 6px 20px rgba(250, 232, 255, 0.38);
+}
+
+.galaxy-planet-ring-thin {
+  width: 176px;
+  height: 36px;
+  border-width: 5px;
+  border-color: rgba(216, 180, 254, 0.38);
+  box-shadow: 0 0 18px rgba(192, 132, 252, 0.28);
+  z-index: 3;
+  clip-path: inset(48% 0 0 0);
+}
+
+@media (max-width: 640px) {
+  .galaxy-planet-saturn,
+  .galaxy-planet-violet {
+    transform: scale(0.72) rotate(-14deg);
+  }
+  .galaxy-planet-violet {
+    transform: scale(0.72) rotate(14deg);
+  }
+  .galaxy-sphere-neptune {
+    width: 92px;
+    height: 92px;
+  }
+  .galaxy-sphere-jupiter {
+    width: 108px;
+    height: 108px;
+  }
+}
+
+@keyframes galaxyPlanetCrossLR {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.78;
+  }
+  48% {
+    transform: translate3d(calc(55vw + 160px), -28px, 0);
+    opacity: 0.85;
+  }
+  94% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(calc(115vw + 320px), 24px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes galaxyPlanetCrossRL {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.76;
+  }
+  50% {
+    transform: translate3d(calc(-55vw - 160px), 26px, 0);
+    opacity: 0.84;
+  }
+  94% {
+    opacity: 0.76;
+  }
+  100% {
+    transform: translate3d(calc(-115vw - 320px), -22px, 0);
+    opacity: 0;
+  }
+}

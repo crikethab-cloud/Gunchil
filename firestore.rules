@@ -1,0 +1,521 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'crikethab@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidImageUrl(url) {
+      return url is string &&
+        url.size() >= 1 &&
+        url.size() <= 1000 &&
+        url.matches('^(https?://|/src/assets/).+');
+    }
+
+    function isValidOptionalImageUrl(url) {
+      return url is string && (
+        url.size() == 0 ||
+        (url.size() <= 500 && url.matches('^(https?://|/src/assets/).+'))
+      );
+    }
+
+    function isValidHttpUrl(url) {
+      return url is string &&
+        url.size() >= 1 &&
+        url.size() <= 1000 &&
+        url.matches('^https?://.+');
+    }
+
+    function isValidOptionalHttpUrl(url) {
+      return url is string && (
+        url.size() == 0 ||
+        (url.size() <= 1000 && url.matches('^https?://.+'))
+      );
+    }
+
+    function isValidCategories(cats) {
+      return cats is list &&
+        cats.size() >= 1 &&
+        cats.size() <= 6 &&
+        cats[0] is string &&
+        cats.hasOnly([
+          'বাংলা', 'হিন্দি', 'ইংরেজি', 'দক্ষিণী',
+          'অ্যাকশন', 'থ্রিলার', 'কমেডি', 'সিরিজ',
+          'ড্রামা', 'সাই-ফাই', 'রোমান্স'
+        ]);
+    }
+
+    function isValidMovie(data) {
+      return data.keys().hasAll([
+          'title', 'posterUrl', 'bannerUrl', 'videoUrl', 'server2Url',
+          'videoType', 'quality', 'releaseYear', 'duration', 'language',
+          'categories', 'actors', 'tags', 'rating', 'description',
+          'status', 'featured', 'views', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title', 'posterUrl', 'bannerUrl', 'videoUrl', 'server2Url',
+          'videoType', 'quality', 'releaseYear', 'duration', 'language',
+          'categories', 'actors', 'tags', 'rating', 'description',
+          'status', 'featured', 'views', 'ownerId', 'createdAt', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+        isValidImageUrl(data.posterUrl) &&
+        isValidImageUrl(data.bannerUrl) &&
+        isValidHttpUrl(data.videoUrl) &&
+        isValidOptionalHttpUrl(data.server2Url) &&
+        data.videoType in ['mp4', 'hls', 'embed', 'youtube'] &&
+        data.quality in ['4K UHD', '1080p HD', '720p HD', '480p'] &&
+        data.releaseYear is int && data.releaseYear >= 1920 && data.releaseYear <= 2035 &&
+        data.duration is string && data.duration.size() >= 1 && data.duration.size() <= 40 &&
+        data.language in ['বাংলা', 'হিন্দি', 'ইংরেজি', 'দক্ষিণী', 'অন্যান্য'] &&
+        isValidCategories(data.categories) &&
+        data.actors is string && data.actors.size() <= 300 &&
+        data.tags is string && data.tags.size() <= 300 &&
+        data.rating is number && data.rating >= 0 && data.rating <= 10 &&
+        data.description is string && data.description.size() >= 1 && data.description.size() <= 2000 &&
+        data.status in ['draft', 'published'] &&
+        data.featured is bool &&
+        data.views is int && data.views >= 0 &&
+        isValidId(data.ownerId) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReview(data, movieId) {
+      return data.keys().hasAll([
+          'movieId', 'authorId', 'authorName', 'rating', 'comment', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'movieId', 'authorId', 'authorName', 'rating', 'comment', 'createdAt'
+        ]) &&
+        isValidId(data.movieId) &&
+        data.movieId == movieId &&
+        isValidId(data.authorId) &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 600 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'photoUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'photoUrl', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.displayName is string && data.displayName.size() <= 80 &&
+        data.email is string && data.email.size() <= 160 &&
+        isValidOptionalImageUrl(data.photoUrl) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWatchlistItem(data, userId, movieId) {
+      return data.keys().hasAll(['movieId', 'userId', 'addedAt']) &&
+        data.keys().hasOnly(['movieId', 'userId', 'addedAt']) &&
+        isValidId(data.movieId) && data.movieId == movieId &&
+        isValidId(data.userId) && data.userId == userId &&
+        data.addedAt is timestamp;
+    }
+
+    function isValidOptionalMediaId(id) {
+      return id is string && (id.size() == 0 || isValidId(id));
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll([
+          'adsEnabled', 'bannerAdTitle', 'bannerAdLink', 'bannerAdImage',
+          'playerAdTitle', 'playerAdLink', 'playerAdImage', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'adsEnabled', 'bannerAdTitle', 'bannerAdLink', 'bannerAdImage',
+          'bannerAdType', 'bannerAdHtml', 'bannerAdMediaId',
+          'playerAdTitle', 'playerAdLink', 'playerAdImage',
+          'playerAdType', 'playerAdHtml', 'playerAdMediaId',
+          'videoAdsEnabled', 'videoAdUrls', 'videoAdIntervalMinutes', 'videoAdSkipSeconds',
+          'updatedAt'
+        ]) &&
+        data.adsEnabled is bool &&
+        data.bannerAdTitle is string && data.bannerAdTitle.size() <= 120 &&
+        isValidOptionalHttpUrl(data.bannerAdLink) &&
+        isValidOptionalImageUrl(data.bannerAdImage) &&
+        (!('bannerAdType' in data) || data.bannerAdType in ['image', 'html']) &&
+        (!('bannerAdHtml' in data) || (data.bannerAdHtml is string && data.bannerAdHtml.size() <= 25000)) &&
+        (!('bannerAdMediaId' in data) || isValidOptionalMediaId(data.bannerAdMediaId)) &&
+        data.playerAdTitle is string && data.playerAdTitle.size() <= 120 &&
+        isValidOptionalHttpUrl(data.playerAdLink) &&
+        isValidOptionalImageUrl(data.playerAdImage) &&
+        (!('playerAdType' in data) || data.playerAdType in ['image', 'html']) &&
+        (!('playerAdHtml' in data) || (data.playerAdHtml is string && data.playerAdHtml.size() <= 25000)) &&
+        (!('playerAdMediaId' in data) || isValidOptionalMediaId(data.playerAdMediaId)) &&
+        (!('videoAdsEnabled' in data) || data.videoAdsEnabled is bool) &&
+        (!('videoAdUrls' in data) || (
+          data.videoAdUrls is list &&
+          data.videoAdUrls.size() <= 10 &&
+          (data.videoAdUrls.size() == 0 || (
+            data.videoAdUrls[0] is string &&
+            data.videoAdUrls[0].size() <= 500 &&
+            data.videoAdUrls[0].matches('^https?://.+')
+          ))
+        )) &&
+        (!('videoAdIntervalMinutes' in data) || (
+          data.videoAdIntervalMinutes is int &&
+          data.videoAdIntervalMinutes >= 1 &&
+          data.videoAdIntervalMinutes <= 120
+        )) &&
+        (!('videoAdSkipSeconds' in data) || (
+          data.videoAdSkipSeconds is int &&
+          data.videoAdSkipSeconds >= 1 &&
+          data.videoAdSkipSeconds <= 60
+        )) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdItem(data) {
+      return data.keys().hasAll([
+          'type', 'title', 'url', 'clickUrl', 'htmlCode', 'mediaId',
+          'durationSeconds', 'order', 'enabled', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'type', 'title', 'url', 'clickUrl', 'htmlCode', 'mediaId',
+          'durationSeconds', 'order', 'enabled', 'createdAt', 'updatedAt'
+        ]) &&
+        data.type in ['youtube', 'image', 'video', 'html'] &&
+        data.title is string && data.title.size() <= 120 &&
+        isValidOptionalHttpUrl(data.url) &&
+        isValidOptionalHttpUrl(data.clickUrl) &&
+        data.htmlCode is string && data.htmlCode.size() <= 25000 &&
+        isValidOptionalMediaId(data.mediaId) &&
+        data.durationSeconds is int && data.durationSeconds >= 5 && data.durationSeconds <= 120 &&
+        data.order is int && data.order >= 0 && data.order <= 1000 &&
+        data.enabled is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdMedia(data) {
+      return data.keys().hasAll([
+          'kind', 'mimeType', 'size', 'chunkCount', 'inlineData', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'kind', 'mimeType', 'size', 'chunkCount', 'inlineData', 'createdAt'
+        ]) &&
+        data.kind in ['image', 'video'] &&
+        data.mimeType in [
+          'image/jpeg', 'image/png', 'image/webp', 'image/gif',
+          'video/mp4', 'video/webm', 'video/quicktime'
+        ] &&
+        data.size is int && data.size >= 1 && data.size <= 8388608 &&
+        data.chunkCount is int && data.chunkCount >= 0 && data.chunkCount <= 20 &&
+        data.inlineData is string && data.inlineData.size() <= 700000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdMediaChunk(data) {
+      return data.keys().hasAll(['index', 'data', 'createdAt']) &&
+        data.keys().hasOnly(['index', 'data', 'createdAt']) &&
+        data.index is int && data.index >= 0 && data.index <= 19 &&
+        data.data is string && data.data.size() >= 1 && data.data.size() <= 700000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidYouTubeChannel(data) {
+      return data.keys().hasAll([
+          'channelId', 'channelName', 'channelUrl', 'avatarUrl',
+          'language', 'quality', 'categories', 'enabled',
+          'videoCount', 'lastSyncedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'channelId', 'channelName', 'channelUrl', 'avatarUrl',
+          'language', 'quality', 'categories', 'enabled',
+          'videoCount', 'lastSyncedAt', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.channelId) &&
+        data.channelId.size() <= 64 &&
+        data.channelName is string && data.channelName.size() >= 1 && data.channelName.size() <= 120 &&
+        data.channelUrl is string && data.channelUrl.size() >= 1 && data.channelUrl.size() <= 500 && data.channelUrl.matches('^https?://.+') &&
+        isValidOptionalImageUrl(data.avatarUrl) &&
+        data.language in ['বাংলা', 'হিন্দি', 'ইংরেজি', 'দক্ষিণী', 'অন্যান্য'] &&
+        data.quality in ['4K UHD', '1080p HD', '720p HD', '480p'] &&
+        isValidCategories(data.categories) &&
+        data.enabled is bool &&
+        data.videoCount is int && data.videoCount >= 0 && data.videoCount <= 10000 &&
+        data.lastSyncedAt is timestamp &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Movies catalog
+    match /movies/{movieId} {
+      allow get: if isValidId(movieId) && (
+        existing().status == 'published' ||
+        isAdmin()
+      );
+
+      allow list: if resource.data.status == 'published' || isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(movieId) &&
+        isValidMovie(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(movieId) &&
+        isValidMovie(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'posterUrl', 'bannerUrl', 'videoUrl', 'server2Url',
+            'videoType', 'quality', 'releaseYear', 'duration', 'language',
+            'categories', 'actors', 'tags', 'rating', 'description',
+            'status', 'featured', 'views', 'updatedAt'
+          ])) ||
+          (
+            existing().status == 'published' &&
+            incoming().views == existing().views + 1 &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(movieId) && isAdmin();
+
+      // Movie reviews subcollection
+      match /reviews/{reviewId} {
+        allow get: if isValidId(movieId) && isValidId(reviewId) && (
+          get(/databases/$(database)/documents/movies/$(movieId)).data.status == 'published' ||
+          isAdmin()
+        );
+
+        allow list: if get(/databases/$(database)/documents/movies/$(movieId)).data.status == 'published' || isAdmin();
+
+        allow create: if isVerifiedUser() &&
+          isValidId(movieId) &&
+          isValidId(reviewId) &&
+          isValidReview(incoming(), movieId) &&
+          incoming().authorId == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/movies/$(movieId)) &&
+          get(/databases/$(database)/documents/movies/$(movieId)).data.status == 'published';
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(movieId) &&
+          isValidId(reviewId) && (
+            existing().authorId == request.auth.uid ||
+            isAdmin()
+          );
+      }
+    }
+
+    // Users private profile (PII isolated)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (
+        request.auth.uid == userId ||
+        isAdmin()
+      );
+
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        request.auth.uid == userId &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt']);
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(userId) && (
+          request.auth.uid == userId ||
+          isAdmin()
+        );
+
+      // User watchlist subcollection
+      match /watchlist/{movieId} {
+        allow get: if isSignedIn() && isValidId(userId) && isValidId(movieId) && (
+          request.auth.uid == userId ||
+          isAdmin()
+        );
+
+        allow list: if isSignedIn() && (
+          request.auth.uid == userId ||
+          isAdmin()
+        );
+
+        allow create: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(movieId) &&
+          request.auth.uid == userId &&
+          isValidWatchlistItem(incoming(), userId, movieId) &&
+          incoming().addedAt == request.time &&
+          exists(/databases/$(database)/documents/movies/$(movieId));
+
+        allow update: if false;
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(userId) &&
+          isValidId(movieId) && (
+            request.auth.uid == userId ||
+            isAdmin()
+          );
+      }
+    }
+
+    // Site settings (safe ad-slot config)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'site';
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        settingId == 'site' &&
+        isValidSiteSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        settingId == 'site' &&
+        isValidSiteSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'adsEnabled', 'bannerAdTitle', 'bannerAdLink', 'bannerAdImage',
+          'bannerAdType', 'bannerAdHtml', 'bannerAdMediaId',
+          'playerAdTitle', 'playerAdLink', 'playerAdImage',
+          'playerAdType', 'playerAdHtml', 'playerAdMediaId',
+          'videoAdsEnabled', 'videoAdUrls', 'videoAdIntervalMinutes', 'videoAdSkipSeconds',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    // Multi-format mid-roll ad playlist items
+    match /adItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if resource.data.enabled == true || isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        isValidAdItem(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(itemId) &&
+        isValidAdItem(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'type', 'title', 'url', 'clickUrl', 'htmlCode', 'mediaId',
+          'durationSeconds', 'order', 'enabled', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(itemId) && isAdmin();
+    }
+
+    // Uploaded ad images (inline compressed) and videos (chunked subcollection)
+    match /adMedia/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(mediaId) &&
+        isValidAdMedia(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(mediaId) && isAdmin();
+
+      match /chunks/{chunkId} {
+        allow get: if isValidId(mediaId) && isValidId(chunkId);
+        allow list: if isValidId(mediaId);
+        allow create: if isVerifiedUser() &&
+          isValidId(mediaId) &&
+          isValidId(chunkId) &&
+          isValidAdMediaChunk(incoming()) &&
+          incoming().createdAt == request.time &&
+          isAdmin();
+        allow update: if false;
+        allow delete: if isVerifiedUser() && isValidId(mediaId) && isValidId(chunkId) && isAdmin();
+      }
+    }
+
+    // Connected YouTube channels for automatic video syncing
+    match /youtubeChannels/{channelId} {
+      allow get: if isValidId(channelId);
+      allow list: if resource.data.enabled == true || isAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(channelId) &&
+        isValidYouTubeChannel(incoming()) &&
+        incoming().channelId == channelId &&
+        incoming().lastSyncedAt == request.time &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(channelId) &&
+        isValidYouTubeChannel(incoming()) &&
+        incoming().channelId == existing().channelId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'channelName', 'channelUrl', 'avatarUrl', 'language',
+          'quality', 'categories', 'enabled', 'videoCount',
+          'lastSyncedAt', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(channelId) && isAdmin();
+    }
+
+    // Admin UID registry (strictly immutable from clients)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (
+        request.auth.uid == adminUid ||
+        isAdmin()
+      );
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+  }
+}

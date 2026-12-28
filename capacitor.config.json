@@ -1,0 +1,25 @@
+{
+  "appId": "app.gangchil.movies",
+  "appName": "গাংচিল",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#040514",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "*.youtube.com",
+      "*.youtube-nocookie.com",
+      "*.ytimg.com",
+      "*.firebaseapp.com",
+      "*.googleapis.com",
+      "*.gstatic.com",
+      "*.googleusercontent.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#040514"
+  }
+}

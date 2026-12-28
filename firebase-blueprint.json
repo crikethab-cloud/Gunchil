@@ -1,0 +1,551 @@
+{
+  "entities": {
+    "Movie": {
+      "title": "Movie",
+      "description": "A movie or web series entry managed by admins and streamed by viewers.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Title of the movie or series"
+        },
+        "posterUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "^(https?://|/src/assets/).+",
+          "description": "Poster thumbnail URL"
+        },
+        "bannerUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "^(https?://|/src/assets/).+",
+          "description": "Widescreen hero banner URL"
+        },
+        "videoUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "^https?://.+",
+          "description": "Primary video stream URL (MP4, HLS m3u8, or embed URL)"
+        },
+        "server2Url": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional backup server or secondary quality URL"
+        },
+        "videoType": {
+          "type": "string",
+          "enum": ["mp4", "hls", "embed", "youtube"],
+          "description": "Playback protocol type"
+        },
+        "quality": {
+          "type": "string",
+          "enum": ["4K UHD", "1080p HD", "720p HD", "480p"],
+          "description": "Primary video quality label"
+        },
+        "releaseYear": {
+          "type": "integer",
+          "description": "Release year between 1920 and 2035"
+        },
+        "duration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Duration or episode count"
+        },
+        "language": {
+          "type": "string",
+          "enum": ["বাংলা", "হিন্দি", "ইংরেজি", "দক্ষিণী", "অন্যান্য"],
+          "description": "Primary audio language"
+        },
+        "categories": {
+          "type": "array",
+          "description": "Up to 6 category labels for filtering"
+        },
+        "actors": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Comma-separated cast list for search"
+        },
+        "tags": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Comma-separated search tags"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Rating from 0 to 10"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Movie synopsis"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published"],
+          "description": "Publishing status"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether featured in hero banner slider"
+        },
+        "views": {
+          "type": "integer",
+          "description": "Total view counter"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of admin who created this entry"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "title",
+        "posterUrl",
+        "bannerUrl",
+        "videoUrl",
+        "server2Url",
+        "videoType",
+        "quality",
+        "releaseYear",
+        "duration",
+        "language",
+        "categories",
+        "actors",
+        "tags",
+        "rating",
+        "description",
+        "status",
+        "featured",
+        "views",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Viewer rating and comment on a published movie.",
+      "type": "object",
+      "properties": {
+        "movieId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["movieId", "authorId", "authorName", "rating", "comment", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile isolated from public access.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "photoUrl", "createdAt", "updatedAt"]
+    },
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "Saved movie reference in a user's personal watchlist.",
+      "type": "object",
+      "properties": {
+        "movieId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["movieId", "userId", "addedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Safe monetization ad-slot configuration managed by admins.",
+      "type": "object",
+      "properties": {
+        "adsEnabled": {
+          "type": "boolean"
+        },
+        "bannerAdTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "bannerAdLink": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "bannerAdImage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "bannerAdType": {
+          "type": "string",
+          "enum": ["image", "html"]
+        },
+        "bannerAdHtml": {
+          "type": "string",
+          "maxLength": 25000
+        },
+        "bannerAdMediaId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "playerAdTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "playerAdLink": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "playerAdImage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "playerAdType": {
+          "type": "string",
+          "enum": ["image", "html"]
+        },
+        "playerAdHtml": {
+          "type": "string",
+          "maxLength": 25000
+        },
+        "playerAdMediaId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "videoAdsEnabled": {
+          "type": "boolean",
+          "description": "Whether mid-roll YouTube video ads are enabled during playback"
+        },
+        "videoAdUrls": {
+          "type": "array",
+          "description": "Bounded list (max 10) of valid YouTube video URLs used as mid-roll ads"
+        },
+        "videoAdIntervalMinutes": {
+          "type": "integer",
+          "description": "Playback interval in minutes between video ads (1-120, default 10)"
+        },
+        "videoAdSkipSeconds": {
+          "type": "integer",
+          "description": "Countdown in seconds before the Skip Ad button appears (1-60, default 5)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "adsEnabled",
+        "bannerAdTitle",
+        "bannerAdLink",
+        "bannerAdImage",
+        "playerAdTitle",
+        "playerAdLink",
+        "playerAdImage",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin UID registry managed externally.",
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "required": ["active"]
+    },
+    "AdItem": {
+      "title": "AdItem",
+      "description": "A mid-roll ad creative supporting YouTube links, gallery/URL images, gallery/URL videos, or sandboxed HTML code.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["youtube", "image", "video", "html"]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "clickUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "htmlCode": {
+          "type": "string",
+          "maxLength": 25000
+        },
+        "mediaId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "durationSeconds": {
+          "type": "integer"
+        },
+        "order": {
+          "type": "integer"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["type", "title", "url", "clickUrl", "htmlCode", "mediaId", "durationSeconds", "order", "enabled", "createdAt", "updatedAt"]
+    },
+    "AdMedia": {
+      "title": "AdMedia",
+      "description": "Metadata and inline compressed image data (or chunk count for videos) for admin-uploaded ad creatives.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["image", "video"]
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "size": {
+          "type": "integer"
+        },
+        "chunkCount": {
+          "type": "integer"
+        },
+        "inlineData": {
+          "type": "string",
+          "maxLength": 700000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["kind", "mimeType", "size", "chunkCount", "inlineData", "createdAt"]
+    },
+    "AdMediaChunk": {
+      "title": "AdMediaChunk",
+      "description": "Base64-encoded binary slice of an uploaded video ad creative.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer"
+        },
+        "data": {
+          "type": "string",
+          "maxLength": 700000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["index", "data", "createdAt"]
+    },
+    "YouTubeChannel": {
+      "title": "YouTubeChannel",
+      "description": "Connected YouTube channel whose uploaded videos auto-sync into the catalog.",
+      "type": "object",
+      "properties": {
+        "channelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channelName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "channelUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^https?://.+"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "language": {
+          "type": "string",
+          "enum": ["বাংলা", "হিন্দি", "ইংরেজি", "দক্ষিণী", "অন্যান্য"]
+        },
+        "quality": {
+          "type": "string",
+          "enum": ["4K UHD", "1080p HD", "720p HD", "480p"]
+        },
+        "categories": {
+          "type": "array",
+          "description": "Up to 6 category labels applied to auto-synced videos"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "videoCount": {
+          "type": "integer"
+        },
+        "lastSyncedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "channelId",
+        "channelName",
+        "channelUrl",
+        "avatarUrl",
+        "language",
+        "quality",
+        "categories",
+        "enabled",
+        "videoCount",
+        "lastSyncedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/movies/{movieId}": {
+      "schema": { "$ref": "#/entities/Movie" },
+      "description": "Main movie and web series catalog."
+    },
+    "/movies/{movieId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Viewer comments and ratings scoped to a movie."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document (PII restricted to owner or admin)."
+    },
+    "/users/{userId}/watchlist/{movieId}": {
+      "schema": { "$ref": "#/entities/WatchlistItem" },
+      "description": "User-scoped saved watchlist entries."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Publicly readable, admin-writable safe ad-slot settings."
+    },
+    "/adItems/{itemId}": {
+      "schema": { "$ref": "#/entities/AdItem" },
+      "description": "Multi-format mid-roll ad playlist items managed by admins."
+    },
+    "/adMedia/{mediaId}": {
+      "schema": { "$ref": "#/entities/AdMedia" },
+      "description": "Uploaded ad image/video metadata and inline compressed image data."
+    },
+    "/adMedia/{mediaId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/AdMediaChunk" },
+      "description": "Uploaded ad video binary chunks."
+    },
+    "/youtubeChannels/{channelId}": {
+      "schema": { "$ref": "#/entities/YouTubeChannel" },
+      "description": "Publicly readable (enabled only), admin-writable YouTube channels for auto-syncing videos."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-managed admin UID registry."
+    }
+  }
+}

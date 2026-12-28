@@ -1,0 +1,6 @@
+{
+  "name": "গাংচিল (Gangchil)",
+  "description": "বাংলা, হিন্দি, ইংরেজি ও দক্ষিণী মুভি ও সিরিজের আধুনিক ডার্ক-মোড ও গ্লাসমরফিক স্ট্রিমিং প্ল্যাটফর্ম।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
